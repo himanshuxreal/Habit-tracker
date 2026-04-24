@@ -1,0 +1,14 @@
+com\habitx\dao\HabitDAO$DashboardStats.class
+com\habitx\model\Habit.class
+com\habitx\db\DatabaseManager.class
+com\habitx\servlet\HabitServlet.class
+com\habitx\model\User.class
+com\habitx\servlet\ServletUtils.class
+com\habitx\servlet\RegisterServlet.class
+com\habitx\dao\UserDAO.class
+com\habitx\servlet\HabitLogServlet.class
+com\habitx\model\HabitLog.class
+com\habitx\servlet\LoginServlet.class
+com\habitx\servlet\CorsFilter.class
+com\habitx\dao\HabitDAO.class
+com\habitx\servlet\DashboardServlet.class
