@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
+import GoalsPage from './pages/GoalsPage';
 import Toast from './components/Toast';
 
 function App() {
@@ -75,7 +76,15 @@ function App() {
         <DashboardPage
           user={user}
           onLogout={handleLogout}
+          onNavigateGoals={() => setPage('goals')}
           addToast={addToast}
+        />
+      )}
+      {page === 'goals' && (
+        <GoalsPage
+          user={user}
+          onLogout={handleLogout}
+          onBack={() => setPage('dashboard')}
         />
       )}
 

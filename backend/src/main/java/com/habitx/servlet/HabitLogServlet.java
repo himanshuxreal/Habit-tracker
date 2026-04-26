@@ -9,16 +9,20 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 /**
  * Handles habit log toggling.
- * POST /api/habits/log - Toggle a habit's completion status for today
+ * POST /api/habits/log - Toggle a habit's completion for a given date (default: today)
+ *   Body: { habitId: int, date?: "YYYY-MM-DD" }
  */
 @WebServlet("/api/habits/log")
 public class HabitLogServlet extends HttpServlet {
 
     private final HabitDAO habitDAO = new HabitDAO();
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -37,10 +41,21 @@ public class HabitLogServlet extends HttpServlet {
             }
 
             int habitId = body.get("habitId").getAsInt();
-            boolean completed = habitDAO.toggleHabitLog(userId, habitId);
+
+            // Resolve date — use provided date or today
+            String date = LocalDate.now().format(DATE_FMT);
+            if (body.has("date") && !body.get("date").isJsonNull()) {
+                String provided = body.get("date").getAsString().trim();
+                if (provided.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                    date = provided;
+                }
+            }
+
+            boolean completed = habitDAO.toggleHabitLogForDate(userId, habitId, date);
 
             ServletUtils.sendSuccess(resp, Map.of(
                 "habitId", habitId,
+                "date", date,
                 "completed", completed,
                 "message", completed ? "Habit marked as done!" : "Habit unmarked"
             ));

@@ -12,17 +12,20 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
  * Provides dashboard statistics.
- * GET /api/dashboard
+ * GET /api/dashboard?date=YYYY-MM-DD  (default: today)
  */
 @WebServlet("/api/dashboard")
 public class DashboardServlet extends HttpServlet {
 
     private final HabitDAO habitDAO = new HabitDAO();
     private final UserDAO userDAO = new UserDAO();
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter DISPLAY_FMT = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -32,6 +35,16 @@ public class DashboardServlet extends HttpServlet {
             return;
         }
 
+        // Resolve date
+        String dateParam = req.getParameter("date");
+        String date = (dateParam != null && dateParam.matches("\\d{4}-\\d{2}-\\d{2}"))
+                ? dateParam
+                : LocalDate.now().format(DATE_FMT);
+
+        LocalDate localDate = LocalDate.parse(date, DATE_FMT);
+        String displayDate = localDate.format(DISPLAY_FMT);
+        String todayStr = LocalDate.now().format(DATE_FMT);
+
         try {
             User user = userDAO.getUserById(userId);
             if (user == null) {
@@ -39,19 +52,25 @@ public class DashboardServlet extends HttpServlet {
                 return;
             }
 
-            HabitDAO.DashboardStats stats = habitDAO.getDashboardStats(userId);
+            HabitDAO.DashboardStats stats = habitDAO.getDashboardStatsForDate(userId, date);
 
-            ServletUtils.sendSuccess(resp, Map.of(
-                "userName", user.getName(),
-                "date", LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy")),
-                "totalHabits", stats.totalHabits,
-                "completedToday", stats.completedToday,
-                "totalCompleted", stats.totalCompleted,
-                "bestStreak", stats.bestStreak,
-                "completionPercentage", stats.completionPercentage,
-                "weeklyData", stats.weeklyData,
-                "weeklyLabels", stats.weeklyLabels
-            ));
+            // Use HashMap to avoid Map.of() 10-key limit
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("userName", user.getName());
+            payload.put("date", displayDate);
+            payload.put("selectedDate", date);
+            payload.put("isToday", date.equals(todayStr));
+            payload.put("totalHabits", stats.totalHabits);
+            payload.put("completedToday", stats.completedToday);
+            payload.put("totalCompleted", stats.totalCompleted);
+            payload.put("bestStreak", stats.bestStreak);
+            payload.put("completionPercentage", stats.completionPercentage);
+            payload.put("weeklyData", stats.weeklyData);
+            payload.put("weeklyLabels", stats.weeklyLabels);
+            payload.put("weeklyDates", stats.weeklyDates);
+            payload.put("selectedDayIndex", stats.selectedDayIndex);
+
+            ServletUtils.sendSuccess(resp, payload);
 
         } catch (SQLException e) {
             ServletUtils.sendError(resp, 500, "Database error: " + e.getMessage());

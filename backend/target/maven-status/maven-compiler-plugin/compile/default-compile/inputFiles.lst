@@ -1,11 +1,16 @@
+C:\HABIT TRACKER\backend\src\main\java\com\habitx\dao\GoalDAO.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\dao\HabitDAO.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\dao\UserDAO.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\db\DatabaseManager.java
+C:\HABIT TRACKER\backend\src\main\java\com\habitx\model\Goal.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\model\Habit.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\model\HabitLog.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\model\User.java
+C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\AnalyticsServlet.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\CorsFilter.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\DashboardServlet.java
+C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\GoalProgressServlet.java
+C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\GoalServlet.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\HabitLogServlet.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\HabitServlet.java
 C:\HABIT TRACKER\backend\src\main\java\com\habitx\servlet\LoginServlet.java

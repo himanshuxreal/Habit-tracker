@@ -1,16 +1,46 @@
+import { useState, useEffect } from 'react';
 import Logo from './Logo';
 
 /**
  * Top navigation bar component
  */
-const Navbar = ({ user, date, onLogout }) => {
+const Navbar = ({ user, onLogout, onNavigateGoals }) => {
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000); // Update every second for "live" feel
+
+    return () => clearInterval(timer);
+  }, []);
+
   const getInitials = (name) => {
+    if (!name) return '??';
     return name
       .split(' ')
       .map((n) => n[0])
       .join('')
       .toUpperCase()
       .slice(0, 2);
+  };
+
+  const formatDateTime = (dateObj) => {
+    const options = {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    };
+    const dateStr = dateObj.toLocaleDateString('en-US', options);
+    const timeStr = dateObj.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
+    // Format: "Sunday, April 26, 2026 — 10:42:05 PM"
+    return `${dateStr} — ${timeStr}`;
   };
 
   return (
@@ -21,9 +51,21 @@ const Navbar = ({ user, date, onLogout }) => {
       </div>
 
       <div className="navbar-right">
-        {date && <span className="navbar-date">{date}</span>}
+        <div className="navbar-time-display" title="Current system time">
+          {formatDateTime(currentTime)}
+        </div>
         {user && (
           <>
+            {onNavigateGoals && (
+              <button 
+                className="navbar-icon-btn" 
+                onClick={onNavigateGoals}
+                title="Goals"
+                aria-label="Goals"
+              >
+                🎯
+              </button>
+            )}
             <div className="navbar-user">
               <div className="navbar-user-avatar">
                 {getInitials(user.name)}
@@ -34,6 +76,7 @@ const Navbar = ({ user, date, onLogout }) => {
               className="btn btn-logout"
               onClick={onLogout}
               id="logout-btn"
+              aria-label="Logout"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />

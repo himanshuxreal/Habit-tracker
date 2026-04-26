@@ -1,6 +1,5 @@
 package com.habitx.servlet;
 
-import com.google.gson.JsonObject;
 import com.habitx.dao.HabitDAO;
 import com.habitx.model.Habit;
 import jakarta.servlet.annotation.WebServlet;
@@ -10,19 +9,24 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
+import com.google.gson.JsonObject;
+
 /**
  * Handles habit CRUD operations.
- * GET    /api/habits       - List all habits for the user
- * POST   /api/habits       - Add a new habit
- * DELETE /api/habits/{id}  - Delete a habit
+ * GET    /api/habits?date=YYYY-MM-DD  - List all habits with status for date (default: today)
+ * POST   /api/habits                  - Add a new habit
+ * DELETE /api/habits/{id}             - Delete a habit
  */
 @WebServlet("/api/habits/*")
 public class HabitServlet extends HttpServlet {
 
     private final HabitDAO habitDAO = new HabitDAO();
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -32,8 +36,11 @@ public class HabitServlet extends HttpServlet {
             return;
         }
 
+        // Resolve date param — default to today
+        String date = resolveDate(req.getParameter("date"));
+
         try {
-            List<Habit> habits = habitDAO.getHabitsForUser(userId);
+            List<Habit> habits = habitDAO.getHabitsForDate(userId, date);
             ServletUtils.sendSuccess(resp, habits);
         } catch (SQLException e) {
             ServletUtils.sendError(resp, 500, "Failed to fetch habits: " + e.getMessage());
@@ -101,5 +108,12 @@ public class HabitServlet extends HttpServlet {
         } catch (SQLException e) {
             ServletUtils.sendError(resp, 500, "Database error: " + e.getMessage());
         }
+    }
+
+    private String resolveDate(String param) {
+        if (param != null && param.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return param;
+        }
+        return LocalDate.now().format(DATE_FMT);
     }
 }
